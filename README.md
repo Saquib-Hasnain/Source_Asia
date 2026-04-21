@@ -1,36 +1,17 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rate-Limited API Service - Source Asia Assignment
 
-## Getting Started
+## Setup Instructions
+1. `npm install`
+2. `npm run dev`
+3. Test POST: `curl -X POST http://localhost:3000/api/request -H "Content-Type: application/json" -d '{"user_id": "user1", "payload": "test"}'`
+4. Test GET Stats: `http://localhost:3000/api/stats`
 
-First, run the development server:
+## Design Decisions
+- **Framework:** Next.js (App Router) for a clean API structure.
+- **Concurrency:** Handled by using synchronous Map operations within the Node.js event loop. Since JavaScript is single-threaded, updating the Map immediately after checking the count prevents race conditions during parallel calls.
+- **Data Store:** In-memory `Map` as per assignment requirements.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Limitations & Improvements
+- **Scalability:** In-memory storage resets on server restarts and isn't shared across serverless instances. 
+- **Production Solution:** I would implement **Redis** using the `INCR` and `EXPIRE` commands to ensure atomicity across a distributed system.
+- **Algorithm:** Currently uses Fixed Window. Moving to a Sliding Window would provide smoother rate limiting for end users.
